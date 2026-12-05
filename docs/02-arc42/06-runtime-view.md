@@ -1,6 +1,6 @@
 # 6. Runtime view
 
-Three scenarios cover the main paths. The first two are library calls. The third is the screenshot pipeline.
+This section shows three scenarios: two library calls and the screenshot pipeline.
 
 ## Scenario 1: `put` on a full cache evicts the LRU entry
 
@@ -71,4 +71,6 @@ sequenceDiagram
     Verify->>Photo: compare log and hashes
 ```
 
-The renderer tries three paths in order. The Terminal path needs macOS Screen Recording and Automation permissions. The Chrome path needs Google Chrome at the path set in the script. Pillow is the last resort. The manifest in photo/MANIFEST.json records which path was used for each image.
+The renderer tries three paths in order. The Terminal path needs macOS Screen Recording and Automation permissions. The Chrome path needs Google Chrome at the path set in the script. Pillow is the last resort. The manifest in `photo/MANIFEST.json` records which path was used for each image. The recorded captures in `photo/MANIFEST.json` used headless Chrome; the Terminal path was skipped because Screen Recording was not granted.
+
+**Evidence:** `lru_cache.py`, `demo.py`, `scripts/capture_screenshots.py`, `scripts/verify_photos.py`, `photo/MANIFEST.json`, `README.md` ("How the images are made")

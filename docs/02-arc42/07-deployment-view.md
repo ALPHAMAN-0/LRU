@@ -1,8 +1,10 @@
 # 7. Deployment view
 
+This section says where the repo runs and how it is built and checked.
+
 ## Deployment
 
-Not applicable: the repo is a library and a set of scripts. It has no server, no hosting target, no container image and no packaging metadata. Callers import `lru_cache.py` from their own code.
+Not applicable: the repo is a library and a set of scripts. It has no server, no hosting target, no container image and no packaging metadata. Callers import `lru_cache.py` from their own code. The local layout is in [C4 deployment](../03-c4-model/05-deployment.md).
 
 ## Environment
 
@@ -34,10 +36,12 @@ The Makefile takes two variables: `PYTHON` (the interpreter, default `python3`) 
 
 ## Environment variables
 
-The library reads no environment variables. The scripts set `PYTHONHASHSEED=0` and `PYTHONDONTWRITEBYTECODE=1` only for the child processes they start, so output is repeatable.
+The library reads no environment variables. The scripts set `PYTHONHASHSEED=0` and `PYTHONDONTWRITEBYTECODE=1` only for the child processes they start, so output is repeatable. No variable in this repo holds a secret.
 
 ## Build and release
 
 - No build step. The repo has no packaging file (no pyproject, setup script or requirements file).
-- No CI configuration was found (no workflow folder in the repo).
-- The `.gitignore` file ignores Python bytecode caches, test caches, virtual environments, `.DS_Store` and `node_modules`. It does not ignore `photo/`, which is a deliverable.
+- No CI configuration is tracked (no `.github/workflows` folder in `git ls-files`).
+- The `.gitignore` file ignores Python bytecode caches, test caches, virtual environments and `.DS_Store`. It does not ignore `photo/`, which is a deliverable.
+
+**Evidence:** `Makefile`, `README.md` ("Quick start"), `scripts/capture_screenshots.py`, `scripts/verify_photos.py`, `.gitignore`, `git ls-files`

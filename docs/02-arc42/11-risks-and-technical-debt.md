@@ -1,0 +1,20 @@
+# 11. Risks and technical debt
+
+This section lists the real risks and debt found in the code and the README, highest priority first. A mitigation is a suggestion unless the repo already applies it.
+
+| ID | Risk or debt | Evidence | Impact | Suggested mitigation |
+|----|--------------|----------|--------|----------------------|
+| R-01 | The class is not thread-safe. `get` changes the list, so readers also need exclusive access. | `lru_cache.py` (module docstring), `README.md` ("Known limitations"), [ADR-0006](../04-adr/0006-no-lock-callers-own-mutual-exclusion.md) | A caller that shares the cache between threads can corrupt the list silently. | Wrap the cache in a single lock in the caller, and hold it for every call, including `get`. The class leaves this to the caller by design. |
+| R-02 | `-1` is both the miss value and a possible stored value. | `README.md`, `lru_cache.py` (`MISS`) | `get` cannot tell a miss from a stored `-1`. | Use `key in cache`, or pass a unique object as `default`. The spec fixes `-1` as the default. |
+| R-03 | No scan resistance. A sequential scan longer than the cache evicts the whole hot set. | `README.md`, `TASK3.md` | The hit rate falls to 0% for a scan longer than the capacity. | Use an algorithm such as LRU-K, ARC or an admission filter. Plain LRU cannot fix this. |
+| R-04 | An expired entry that was touched recently keeps its slot. A live entry can be evicted instead. | `README.md`, [ADR-0004](../04-adr/0004-lazy-expiry-with-monotonic-injectable-clock.md), `test_lru_cache.py` (`test_dead_entry_near_mru_still_holds_its_slot`) | A live entry is lost early when short-TTL keys are written and not read again. | Call `purge_expired()` on a timer when keys with short TTLs are written and not read again. |
+| R-05 | `len()` counts expired entries that have not been reclaimed. | `README.md`, `lru_cache.py` (`__len__`) | `len()` is higher than the number of live entries. | Call `purge_expired()` before reading `len()` if an exact live count is needed. |
+| R-06 | Entries are counted, not weighed. One large value costs the same as a small one. | `README.md` ("Known limitations") | Memory use does not follow value size. | Not planned. Would need a size argument and a size-aware eviction loop. |
+| R-07 | The screenshot pipeline works only on macOS, and it has fixed paths for Chrome and the Menlo font. | `scripts/capture_screenshots.py` (`CHROME`, `MENLO`) | The `make shots` target fails on other systems. | Read these paths from an argument, or fall back to Pillow's default font when the file is missing. |
+| R-08 | The `lru_cache.py` module docstring says the invariants are asserted by a "tests" folder. There is no such folder. The tests are in `test_lru_cache.py`. | `lru_cache.py` (module docstring, "Invariants") | A reader looks in the wrong place. | Correct the docstring to name `test_lru_cache.py`. |
+| R-09 | The README's sample output says "Ran 75 tests", but the README's text and the captured log say 92. | `README.md` ("Testing" section, "Are these screenshots real?"), `photo/04_unit_tests.txt` | A reader may think the suite is smaller than it is. | Update the sample text to the current count, or make it generic. |
+| R-10 | The README's claim of green runs on Python 3.9, 3.13 and 3.14 was not checked for this document. | `README.md` ("Testing") | The 3.9 claim may be out of date. | Re-run `make test-all` and record the result with its date. |
+| R-11 | The screenshot PNG files depend on the renderer, so their hashes change if the environment changes. | `photo/MANIFEST.json` | `make verify` can fail on another machine even when the logs match. | Keep the `.txt` logs as the source of truth, and treat PNG hashes as a record of one run. |
+| R-12 | The README's "Publishing to GitHub" section describes the repo as un-initialised. It now has git history. | `README.md` ("Publishing to GitHub"), `git log` | A reader follows out-of-date steps. | Update that section to describe the current repo. |
+
+**Evidence:** `lru_cache.py`, `README.md`, `TASK3.md`, `test_lru_cache.py`, `scripts/capture_screenshots.py`, `photo/MANIFEST.json`, `photo/04_unit_tests.txt`
